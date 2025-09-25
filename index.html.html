@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>H.B.D. PING</title>
+  <style>
+    body {
+      margin:0;
+      font-family:sans-serif;
+      background:#fff;
+      color:#000;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .card {
+      text-align:center;
+      max-width:700px;
+      padding:20px;
+    }
+    h1 { font-size:3rem; margin-bottom:20px; }
+    img { width:300px; height:auto; margin-bottom:20px; border:3px solid #000; }
+    p { font-size:1.2rem; line-height:1.6; }
+    button {
+      margin-top:20px;
+      padding:10px 20px;
+      font-size:1.2rem;
+      cursor:pointer;
+      border:none;
+      background:#ff4081;
+      color:#fff;
+      border-radius:8px;
+    }
+    button:hover { background:#e73370; }
+    canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+
+    /* ป็อปอัพหลัก */
+    #popup, #popup2, #popup3 {
+      display:none;
+      position:fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.6);
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+    }
+    .popupContent {
+      background:#fff;
+      padding:30px;
+      max-width:600px;
+      max-height:80%;
+      overflow-y:auto;
+      border-radius:12px;
+      text-align:center;
+      position:relative;
+    }
+    .popupContent span.close {
+      position:absolute;
+      top:10px;
+      right:15px;
+      cursor:pointer;
+      font-size:24px;
+    }
+    .choice-buttons {
+      margin-top:20px;
+    }
+    .choice-buttons button {
+      margin:0 10px;
+      background:#2196f3;
+    }
+    .choice-buttons button:hover {
+      background:#1976d2;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>H.B.D. PING</h1>
+    <img src="https://scontent.fbkk7-3.fna.fbcdn.net/v/t39.30808-6/474992156_1148160273366311_7509973891333081587_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeGMpDV-oWPjE9z6WYWewSLO8vV_NIoYtADy9X80ihi0ADzixO0t7zAPCvw7r-lj4FckaFI_Tceh8_TrvLa8ryb7&_nc_ohc=n4KbN21YgOoQ7kNvwFgdXhz&_nc_oc=AdlVdBFe9cSBO-5gJnUNuf2fdmJJwb7peO_WOwjAUcNpmvTcQp_cQtObi5g_lKZoXlw&_nc_zt=23&_nc_ht=scontent.fbkk7-3.fna&_nc_gid=5HdA3A-KVQkj-a-xA07F8A&oh=00_AfZrfS3YAuTqVJrqOAZ7AZdPo41ZDRwEHdVz0zpLd2CTeQ&oe=68D807F8" alt="รูปคุณปิ๊ง">
+    <p>แฮปปี้เบิร์ดเดย์นะครับคุณปิ๊ง โตขึ้นอีกปีแล้วนะ แล้วก็สำหรับปีนี้แล้วทุกๆปีเนี่ย ขอให้คุณปิ๊งมีความสุขมากๆในทุกปีนะครับ แล้วก็ดูแลตัวเองดีๆด้วย ช่วงนี้ฝนตกบ่อย เดี๋ยวเป็นไข้ แล้วก็รักนะครับคุณปิ๊ง ❤</p>
+    <button onclick="showPopup()">กดปุ่มเพื่อแฮปปี้เบิร์ดเดย์ 🎉</button>
+  </div>
+
+  <!-- ป็อปอัพหลัก -->
+  <div id="popup">
+    <div class="popupContent">
+      <span class="close" onclick="closePopup('popup')">✖</span>
+      <h1>H.B.D. นะครับคุณปิ๊ง 🎉</h1>
+      <p id="typewriter"></p>
+      <!-- ซ่อนปุ่มไว้ก่อน -->
+      <div id="choiceContainer" class="choice-buttons" style="display:none;">
+        <p>ชอบมั้ย?</p>
+        <button onclick="showPopup('popup2')">ไม่ชอบ</button>
+        <button onclick="showPopup('popup3')">ชอบมาก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ป็อปอัพ ไม่ชอบ -->
+  <div id="popup2">
+    <div class="popupContent">
+      <span class="close" onclick="closePopup('popup2')">✖</span>
+      <h2>แงงง ไม่ชอบหรอ 😢</h2>
+      <p>อุตส่าห์ตั้งใจทำให้เลยนะ</p>
+    </div>
+  </div>
+
+  <!-- ป็อปอัพ ชอบมาก -->
+  <div id="popup3">
+    <div class="popupContent">
+      <span class="close" onclick="closePopup('popup3')">✖</span>
+      <h2>ชอบหรอ ❤️</h2>
+      <p>ขอบคุณมากๆเลยนะ ผมตั้งใจทำให้คุณปิ๊งมากๆ</p>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const balloons = []; // 🎈 ลูกโป่ง
+
+    function random(min, max) { return Math.random() * (max - min) + min; }
+
+    function createParticles() {
+      for (let i = 0; i < 150; i++) {
+        particles.push({
+          x: random(0, canvas.width),
+          y: random(-canvas.height, 0),
+          size: random(5, 10),
+          speed: random(2, 6),
+          color: `hsl(${random(0,360)},100%,50%)`,
+          angle: random(0, Math.PI*2)
+        });
+      }
+    }
+
+    // 🎈 สร้างลูกโป่ง
+    function createBalloons() {
+      for (let i = 0; i < 20; i++) {
+        balloons.push({
+          x: random(50, canvas.width-50),
+          y: canvas.height + random(0, 500),
+          size: random(20, 40),
+          speed: random(1, 3),
+          color: `hsl(${random(0,360)},70%,60%)`
+        });
+      }
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // คอนเฟตตี้
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fill();
+        p.y += p.speed;
+        p.x += Math.sin(p.angle);
+        if (p.y > canvas.height) {
+          p.y = random(-20, -10);
+          p.x = random(0, canvas.width);
+        }
+      });
+
+      // ลูกโป่ง
+      balloons.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y, b.size*0.7, b.size, 0, 0, Math.PI*2);
+        ctx.fill();
+        // เชือกลูกโป่ง
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y + b.size);
+        ctx.lineTo(b.x, b.y + b.size + 20);
+        ctx.strokeStyle = "#555";
+        ctx.stroke();
+
+        b.y -= b.speed;
+        if (b.y < -50) {
+          b.y = canvas.height + random(0,500);
+          b.x = random(50, canvas.width-50);
+        }
+      });
+    }
+
+    let animation;
+    function startConfetti() {
+      createParticles();
+      createBalloons();
+      if (animation) cancelAnimationFrame(animation);
+      function loop() {
+        drawParticles();
+        animation = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // ✨ typewriter effect
+    const message = `ขอบคุณที่อยู่กับผมมาตลอดจนถึงวันนี้นะ
+ที่จริงอ่ะ ผมมีเพื่อนน้อยมากๆ แต่พอได้มาเจอทุกคนแล้วคุณปิ๊งเนี่ย
+ผมรู้สึกว่าความเหงามันหายไปเลย
+ที่จริงมันมีหลายๆ ปัจจัยที่ทำให้ผมเจอคุณปิ๊ง
+คุณปิ๊งเนี่ยเป็นคนแรกเลยนะที่ผมเจอในกลุ่มพวกเราอ่ะ
+ก็อยากจะขอบคุณมากๆ เลยแหละ
+แล้วก็สุขสันต์วันเกิดนะครับคุณปิ๊ง ❤️`;
+
+    function typeWriterEffect(text, elementId, speed=50) {
+      let i = 0;
+      const element = document.getElementById(elementId);
+      element.innerHTML = "";
+      function typing() {
+        if (i < text.length) {
+          element.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(typing, speed);
+        } else {
+          // พอพิมพ์เสร็จให้โชว์ปุ่ม
+          document.getElementById("choiceContainer").style.display = "block";
+        }
+      }
+      typing();
+    }
+
+    function showPopup(id='popup'){
+      if(id === 'popup'){
+        startConfetti();
+        typeWriterEffect(message, "typewriter", 50);
+      }
+      document.getElementById(id).style.display = 'flex';
+    }
+
+    function closePopup(id){
+      document.getElementById(id).style.display = 'none';
+    }
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
+
